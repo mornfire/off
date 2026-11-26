@@ -460,7 +460,7 @@
     });
 
     /* 3. 列表交错入场 */
-    Array.prototype.forEach.call(document.querySelectorAll(".items, .caps, .feat-grid"), function (box) {
+    Array.prototype.forEach.call(document.querySelectorAll(".feature-list, .cap-list, .atlas, .catalog-list, .index-list, .works-catalog, .shelf, .method-grid, .kernel-list"), function (box) {
       Array.prototype.forEach.call(box.children, function (child, i) {
         child.style.setProperty("--d", (i * 0.06).toFixed(2) + "s");
       });
