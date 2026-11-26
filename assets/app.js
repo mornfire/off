@@ -57,7 +57,7 @@
   /* ---------- mod filters + search ---------- */
   var grid = doc.getElementById("modsGrid");
   if (grid) {
-    var cards = Array.prototype.slice.call(grid.querySelectorAll(".item"));
+    var cards = Array.prototype.slice.call(grid.querySelectorAll("[data-cat]"));
     var chips = Array.prototype.slice.call(doc.querySelectorAll(".chip"));
     var search = doc.getElementById("modSearch");
     var count = doc.getElementById("results");
