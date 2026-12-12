@@ -99,68 +99,6 @@
   var year = doc.getElementById("year");
   if (year) year.textContent = String(new Date().getFullYear());
 
-  /* ---------- 场景灯：全场唯一光源，玻璃只负责透光 ---------- */
-  if (!reduce && fine) {
-    var core = doc.createElement("div");
-    core.className = "lamp";
-    var tail = doc.createElement("div");
-    tail.className = "lamp lamp--tail";
-    doc.body.appendChild(tail);
-    doc.body.appendChild(core);
-
-    var CORE_W = 560, CORE_H = 400, TAIL_W = 820, TAIL_H = 600;
-    var pending = false;
-    var lastX = -9999, lastY = -9999;
-    var raf = 0;
-
-    var place = function (x, y) {
-      core.style.transform = "translate3d(" + (x - CORE_W / 2) + "px," + (y - CORE_H / 2) + "px,0)";
-      tail.style.transform = "translate3d(" + (x - TAIL_W / 2) + "px," + (y - TAIL_H / 2) + "px,0)";
-    };
-
-    var flush = function () {
-      raf = 0;
-      if (pending) {
-        place(lastX, lastY);
-        pending = false;
-      }
-    };
-
-    doc.addEventListener("pointermove", function (e) {
-      lastX = e.clientX;
-      lastY = e.clientY;
-      pending = true;
-      if (!raf) raf = window.requestAnimationFrame(flush);
-    }, { passive: true });
-
-    if (hoverDemo) {
-      core.style.transition = "none";
-      tail.style.transition = "none";
-      place(window.innerWidth * 0.42, window.innerHeight * 0.34);
-    }
-
-    /* 卡片倾斜（纯 transform，代价很小） */
-    var TILT = ".item, .works-block, .member, .hiring";
-    doc.addEventListener("pointermove", function (e) {
-      var el = e.target.closest ? e.target.closest(TILT) : null;
-      if (!el) return;
-      var r = el.getBoundingClientRect();
-      var px = (e.clientX - r.left) / Math.max(r.width, 1);
-      var py = (e.clientY - r.top) / Math.max(r.height, 1);
-      el.style.setProperty("--rx", ((0.5 - py) * 1.2).toFixed(2) + "deg");
-      el.style.setProperty("--ry", ((px - 0.5) * 1.2).toFixed(2) + "deg");
-    }, { passive: true });
-
-    doc.addEventListener("pointerout", function (e) {
-      var el = e.target.closest ? e.target.closest(TILT) : null;
-      if (!el) return;
-      if (el.contains(e.relatedTarget)) return;
-      el.style.setProperty("--rx", "0deg");
-      el.style.setProperty("--ry", "0deg");
-    }, { passive: true });
-  }
-
-
   /* ---------- 全局个性化 ---------- */
   (function () {
     var KEY_T = "mg-theme", KEY_F = "mg-festival", KEY_TRAIL = "mg-trail";
@@ -311,7 +249,7 @@
   (function () {
     var box = document.createElement("div");
     box.id = "mgPalette";
-    box.innerHTML = '<div class="palette-box"><input class="palette-input" placeholder="搜索模组、页面、小游戏…（Ctrl+K）"><div class="palette-list"></div><div class="palette-hint">↑↓ 选择 · Enter 打开 · Esc 关闭</div></div>';
+    box.innerHTML = '<div class="palette-box"><input class="palette-input" placeholder="搜索模组、页面…（Ctrl+K）"><div class="palette-list"></div><div class="palette-hint">↑↓ 选择 · Enter 打开 · Esc 关闭</div></div>';
     document.body.appendChild(box);
     var input = box.querySelector(".palette-input");
     var list = box.querySelector(".palette-list");
@@ -505,26 +443,16 @@
       '<div class="shortcut"><span>打开搜索</span><b>/</b></div>' +
       '<div class="shortcut"><span>面板内上下选择</span><b>↑ ↓</b></div>' +
       '<div class="shortcut"><span>面板内打开 / 关闭</span><b>Enter / Esc</b></div>' +
-      '<div class="shortcut"><span>随机打开一个小游戏</span><b>G</b></div>' +
       '<div class="shortcut"><span>显示本面板</span><b>?</b></div>' +
       '<div class="shortcut"><span>回到顶部</span><b>Home</b></div></div>';
     document.body.appendChild(panel);
     function toggle(open) { panel.classList.toggle("open", open); }
     panel.addEventListener("click", function (e) { if (e.target === panel) toggle(false); });
-    var GAMES = ["minesweeper", "g2048", "snake", "tetris", "breakout", "memory", "slidepuzzle", "clicker",
-      "gomoku", "tictactoe", "rps", "twentyfour", "sudoku", "klotski", "sokoban", "maze", "typing",
-      "rhythm", "reaction", "guessnumber", "guessmod", "guessrecipe", "trivia", "dodger", "voidjump",
-      "lianliankan", "match3", "reversi", "checkers", "nonogram", "slitherlink", "mazeseed", "hexmine",
-      "g2048x5", "twosnake", "typedefense", "rhythmclick", "simon", "wordle", "idiom", "elements",
-      "homophone", "cubetimer", "picpuzzle", "pinball", "whack", "racer", "platformer", "towerdefense", "solitaire"];
     document.addEventListener("keydown", function (e) {
       var tag = (document.activeElement && document.activeElement.tagName) || "";
       var typing = /INPUT|TEXTAREA|SELECT/.test(tag);
       if (e.key === "?" && !typing) { e.preventDefault(); toggle(!panel.classList.contains("open")); }
       if (e.key === "Escape") toggle(false);
-      if ((e.key === "g" || e.key === "G") && !typing && !e.ctrlKey && !e.metaKey) {
-        location.href = "/more/games/" + GAMES[Math.floor(Math.random() * GAMES.length)] + "/";
-      }
       if (e.key === "Home") { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); }
     });
   })();
